@@ -2,6 +2,13 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
 
+const authCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+};
+
 /**
  * @name registerUserController
  * @description Register a new user
@@ -72,15 +79,7 @@ async function registerUserController(req, res) {
 
         // JWT ko HTTP-only cookie mein store karo
         res.cookie("token", token, {
-            httpOnly: true,
-
-            // Production mein HTTPS ke saath true
-            secure: process.env.NODE_ENV === "production",
-
-            // Local frontend/backend ke liye
-            sameSite: "lax",
-            path: "/",
-
+            ...authCookieOptions,
             // 1 day
             maxAge: 24 * 60 * 60 * 1000,
         });
@@ -179,10 +178,7 @@ async function loginUserController(req, res) {
 
         // JWT cookie mein store karo
         res.cookie("token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
+            ...authCookieOptions,
             maxAge: 24 * 60 * 60 * 1000,
         });
 
@@ -215,12 +211,7 @@ async function loginUserController(req, res) {
 async function logoutUserController(req, res) {
     try {
         // JWT cookie remove karo
-        res.clearCookie("token", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        });
+        res.clearCookie("token", authCookieOptions);
 
         return res.status(200).json({
             message: "User logged out successfully",

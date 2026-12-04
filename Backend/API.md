@@ -29,6 +29,17 @@ JWT authentication uses an HTTP-only cookie named `token`. Register or login fir
 
 The frontend must send cookies with `credentials: "include"`.
 
+## Deployment
+
+- Frontend: `https://learniq-frontend-three.vercel.app`
+- Backend API: `https://learniq-edhg.onrender.com/api`
+- Set `FRONTEND_URL=https://learniq-frontend-three.vercel.app` and
+  `NODE_ENV=production` in the Render environment. The server listens on
+  Render's `PORT` automatically.
+- The frontend uses the deployed API by default in production. To override it,
+  set the Vercel environment variable `VITE_API_URL` to the backend API URL,
+  including `/api`.
+
 Recommended order: register, login, profile, activity, assessment, quiz attempt, dashboard, weekly analysis, learning plan, logout.
 
 ## Authentication APIs
